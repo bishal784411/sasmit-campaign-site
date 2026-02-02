@@ -1,9 +1,9 @@
-name: Deploy Vite App to GitHub Pages
+name: Deploy Next.js App to GitHub Pages
 
 on:
   push:
-    branches: ["main"]  # Deploy on pushes to main
-  workflow_dispatch:    # Allow manual runs
+    branches: ["main"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,40 +16,34 @@ concurrency:
 
 jobs:
   deploy:
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+
     steps:
-      # 1️⃣ Checkout repo
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 2️⃣ Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
 
-      # 3️⃣ Install dependencies
       - name: Install dependencies
         run: npm install
 
-      # 4️⃣ Build Vite app
-      - name: Build
+      - name: Build Next.js
         run: npm run build
 
-      # 5️⃣ Prepare GitHub Pages
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      # 6️⃣ Upload dist folder (Vite output)
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: out   # ✅ Next.js static export output
 
-      # 7️⃣ Deploy to GitHub Pages
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
